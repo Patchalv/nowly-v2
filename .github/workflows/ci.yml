@@ -24,7 +24,7 @@ jobs:
           # a pull request brings in. No dependency here is git-sourced, so
           # nothing needs it.
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -42,7 +42,7 @@ jobs:
           # a pull request brings in. No dependency here is git-sourced, so
           # nothing needs it.
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -60,7 +60,7 @@ jobs:
           # a pull request brings in. No dependency here is git-sourced, so
           # nothing needs it.
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
