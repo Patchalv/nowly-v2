@@ -17,7 +17,7 @@ jobs:
     name: lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Otherwise checkout leaves GITHUB_TOKEN in .git/config as an auth
           # header, readable by anything that runs afterwards — including code
@@ -35,7 +35,7 @@ jobs:
     name: typecheck
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Otherwise checkout leaves GITHUB_TOKEN in .git/config as an auth
           # header, readable by anything that runs afterwards — including code
@@ -53,7 +53,7 @@ jobs:
     name: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Otherwise checkout leaves GITHUB_TOKEN in .git/config as an auth
           # header, readable by anything that runs afterwards — including code
