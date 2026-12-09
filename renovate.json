@@ -1,6 +1,25 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
+  "extends": ["config:recommended", "schedule:monthly"],
+  "minimumReleaseAge": "3 days",
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "non-major dependencies"
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchPackageNames": [
+        "@supabase/postgrest-js",
+        "@neon/postgrest-js",
+        "@neon/auth",
+        "@supabase-cache-helpers/postgrest-react-query"
+      ],
+      "groupName": "neon data stack",
+      "dependencyDashboardApproval": true
+    }
   ]
 }
