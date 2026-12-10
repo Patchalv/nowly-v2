@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { CalendarIcon, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import {
@@ -80,18 +80,14 @@ function TaskDialogContent({
   const { data: workspaces } = useWorkspaces();
   const { data: categories } = useCategories(workspaceId);
 
-  // Synchronize category with available categories when workspace changes
-  // This is a valid use of setState in useEffect to sync with external data
-  useEffect(() => {
-    if (categoryId && categories) {
-      const categoryExists = categories.some((c) => c.id === categoryId);
-      if (!categoryExists) {
-        setCategoryId(null);
-      }
-    }
-    // Only run when categories data changes (after workspace change)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [categories]);
+  // A category belongs to one workspace. Once the selected workspace's
+  // categories have loaded, drop a selection that isn't among them (the
+  // workspace changed, or the category was deleted). Derived rather than
+  // synced through an effect, so the stale value never renders or saves.
+  const effectiveCategoryId =
+    categoryId && categories && !categories.some((c) => c.id === categoryId)
+      ? null
+      : categoryId;
 
   const handleSave = async () => {
     if (!task || !title.trim() || !workspaceId) return;
@@ -102,7 +98,7 @@ function TaskDialogContent({
         title: title.trim(),
         description: description.trim() || null,
         workspace_id: workspaceId,
-        category_id: categoryId,
+        category_id: effectiveCategoryId,
         scheduled_date: scheduledDate
           ? format(scheduledDate, 'yyyy-MM-dd')
           : null,
@@ -193,7 +189,7 @@ function TaskDialogContent({
           <div className="space-y-2">
             <Label htmlFor="category">Category</Label>
             <Select
-              value={categoryId || 'none'}
+              value={effectiveCategoryId || 'none'}
               onValueChange={(value) =>
                 setCategoryId(value === 'none' ? null : value)
               }

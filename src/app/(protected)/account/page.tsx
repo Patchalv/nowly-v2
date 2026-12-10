@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { Pencil, Trash2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,15 +40,21 @@ function isLocalhost(): boolean {
   return hostname === 'localhost' || hostname === '127.0.0.1';
 }
 
+/** The hostname never changes while the page is open. */
+function subscribeToNothing(): () => void {
+  return () => {};
+}
+
 export default function AccountPage() {
   const [fullName, setFullName] = useState('');
   const [isSavingProfile, setIsSavingProfile] = useState(false);
-  const [showDevTools, setShowDevTools] = useState(false);
-
-  // Check if we're on localhost for dev-only features
-  useEffect(() => {
-    setShowDevTools(isLocalhost());
-  }, []);
+  // Dev-only features on localhost. The server snapshot is false so the
+  // server render and hydration agree; the client value applies after that.
+  const showDevTools = useSyncExternalStore(
+    subscribeToNothing,
+    isLocalhost,
+    () => false
+  );
 
   // Workspace dialog state
   const [workspaceDialogOpen, setWorkspaceDialogOpen] = useState(false);
@@ -79,12 +85,15 @@ export default function AccountPage() {
   const deleteWorkspace = useDeleteWorkspace();
   const deleteCategory = useDeleteCategory();
 
-  // Set full name from profile
-  useEffect(() => {
-    if (profile) {
-      setFullName(profile.full_name || '');
-    }
-  }, [profile]);
+  // Reset the name field whenever a new profile arrives (first load, or a
+  // refetch after saving). Adjusted during render rather than in an effect,
+  // so the field never renders a stale value first.
+  const [nameSourceProfile, setNameSourceProfile] =
+    useState<typeof profile>(undefined);
+  if (profile && profile !== nameSourceProfile) {
+    setNameSourceProfile(profile);
+    setFullName(profile.full_name || '');
+  }
 
   const handleSaveProfile = async () => {
     if (!profile || !fullName.trim()) {
