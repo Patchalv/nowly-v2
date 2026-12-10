@@ -82,6 +82,12 @@ export function useOnboarding() {
     }
   );
 
+  // Read the fields the callbacks below depend on once, so each memo's
+  // dependency list matches what it reads (the React Compiler rejects
+  // `data?.x` dependencies when the body reads through `data`).
+  const onboardingId = data?.id;
+  const dismissedTooltips = data?.dismissed_tooltips;
+
   // Computed: should we show the tour?
   // Returns true for new users (no record) or users who haven't completed the tour
   const shouldShowTour = useMemo(() => {
@@ -105,9 +111,9 @@ export function useOnboarding() {
       });
 
       // If we have an existing record, update it
-      if (data?.id) {
+      if (onboardingId) {
         await updateMutation.mutateAsync({
-          id: data.id,
+          id: onboardingId,
           initial_tour_completed: true,
           initial_tour_completed_at: new Date().toISOString(),
         });
@@ -158,17 +164,17 @@ export function useOnboarding() {
       },
       mutateAsync: doCompleteTour,
     };
-  }, [data?.id, updateMutation, supabase, refetch, currentUser]);
+  }, [onboardingId, updateMutation, supabase, refetch, currentUser]);
 
   /**
    * Check if a tooltip has been dismissed by the user.
    */
   const hasSeenTooltip = useCallback(
     (tooltipType: TooltipType): boolean => {
-      if (!data?.dismissed_tooltips) return false;
-      return data.dismissed_tooltips.includes(tooltipType);
+      if (!dismissedTooltips) return false;
+      return dismissedTooltips.includes(tooltipType);
     },
-    [data?.dismissed_tooltips]
+    [dismissedTooltips]
   );
 
   /**
@@ -177,7 +183,7 @@ export function useOnboarding() {
    */
   const dismissTooltip = useCallback(
     async (tooltipType: TooltipType): Promise<void> => {
-      if (!data?.id) return;
+      if (!onboardingId) return;
 
       // Don't dismiss if already dismissed
       if (hasSeenTooltip(tooltipType)) return;
@@ -188,13 +194,13 @@ export function useOnboarding() {
         level: 'info',
       });
 
-      const updatedTooltips = [...(data.dismissed_tooltips || []), tooltipType];
+      const updatedTooltips = [...(dismissedTooltips || []), tooltipType];
 
       try {
         const { error } = await supabase
           .from('user_onboarding')
           .update({ dismissed_tooltips: updatedTooltips })
-          .eq('id', data.id);
+          .eq('id', onboardingId);
 
         if (error) {
           handleSupabaseError(error, {
@@ -213,7 +219,7 @@ export function useOnboarding() {
         throw err;
       }
     },
-    [data?.id, data?.dismissed_tooltips, hasSeenTooltip, supabase, refetch]
+    [onboardingId, dismissedTooltips, hasSeenTooltip, supabase, refetch]
   );
 
   return {
