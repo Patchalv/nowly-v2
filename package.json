@@ -10,6 +10,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
+    "test": "node --test 'src/**/*.test.ts'",
     "prepare": "husky",
     "db:types": "npx @neondatabase/neon-js gen-types --db-url \"$NEON_DATABASE_URL\" --output src/types/database.ts"
   },
