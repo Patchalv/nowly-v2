@@ -4,6 +4,11 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/get-current-user';
 import { createClient } from '@/lib/supabase/server';
 import { handleSupabaseError } from '@/lib/errors/supabase-error-handler';
+import {
+  ENSURE_ACCOUNT_RETRY_DELAY_MS,
+  callEnsureAccount,
+  sleep,
+} from '@/lib/auth/ensure-account';
 import { AppSidebar } from '@/components/app-sidebar';
 import {
   SidebarInset,
@@ -36,12 +41,18 @@ export default async function ProtectedLayout({
   // Create the profile, default workspace, categories, onboarding row and
   // sample tasks on the first visit. Does nothing for an existing account.
   const db = await createClient();
-  const { error: ensureError } = await db.rpc('ensure_account');
+  // Retries once if a cold Neon compute hasn't set auth.uid() yet.
+  const { error: ensureError, retried } = await callEnsureAccount(
+    () => db.rpc('ensure_account'),
+    sleep,
+    ENSURE_ACCOUNT_RETRY_DELAY_MS
+  );
   if (ensureError) {
     handleSupabaseError(ensureError, {
       operation: 'rpc',
       userId: user.id,
       source: 'ProtectedLayout.ensure_account',
+      metadata: { retried },
     });
   }
 
